@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>videyz — Upload your videos and share</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Navbar ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  background: #fff;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a2e;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-ghost {
+  padding: 9px 20px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1a1a2e;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s;
+}
+.btn-ghost:hover { background: #f0f0f0; }
+
+.btn-dark {
+  padding: 9px 22px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: #1a1a2e;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s, transform .1s;
+}
+.btn-dark:hover { background: #2d2d4a; transform: translateY(-1px); }
+
+/* ── Hero ── */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px;
+  background: #f5f5f5;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 800;
+  color: #1a1a2e;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin-bottom: 8px;
+}
+
+.hero h1 span {
+  color: #8b8fa8;
+  font-weight: 700;
+}
+
+.hero p {
+  font-size: 18px;
+  color: #6b6f88;
+  margin-bottom: 40px;
+  font-weight: 400;
+}
+
+.btn-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 36px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  background: #1a1a2e;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s, transform .12s, box-shadow .15s;
+  box-shadow: 0 4px 20px rgba(26,26,46,.18);
+}
+.btn-upload:hover {
+  background: #2d2d4a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(26,26,46,.25);
+}
+
+/* ── Features strip (optional bottom) ── */
+.features {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  padding: 36px 40px;
+  background: #fff;
+  border-top: 1px solid #e8e8ec;
+  flex-wrap: wrap;
+}
+
+.feat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #6b6f88;
+  font-weight: 500;
+}
+
+.feat-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<header>
+  <a href="/" class="logo">videyz</a>
+  <div class="nav-actions">
+    <a href="/unauthorized" class="btn-ghost">Sign Up</a>
+    <a href="/unauthorized" class="btn-dark">Upload</a>
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <h1>Upload your videos<br><span>and share</span></h1>
+  <p>Free and simple video hosting.</p>
+  <a href="/unauthorized" class="btn-upload">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    Upload Video
+  </a>
+</section>
+
+<!-- ── Features strip ── -->
+<div class="features">
+  <div class="feat"><div class="feat-dot"></div>Sin límite de tamaño</div>
+  <div class="feat"><div class="feat-dot"></div>Subida instantánea</div>
+  <div class="feat"><div class="feat-dot"></div>Múltiples cuentas</div>
+  <div class="feat"><div class="feat-dot"></div>CDN global</div>
+</div>
+
+<!-- ── Footer ── -->
+<footer style="text-align:center;padding:22px;font-size:13px;color:#8b8fa8;background:#fff;border-top:1px solid #e8e8ec">
+  <a href="/terms" style="color:#1a1a2e;text-decoration:none;font-weight:500">Términos de Servicio</a>
+  &nbsp;·&nbsp;
+  <a href="mailto:legal@videy.co" style="color:#1a1a2e;text-decoration:none;font-weight:500">Contacto</a>
+  &nbsp;·&nbsp;
+  <span>© 2025 videyz</span>
+</footer>
+
+</body>
+</html>

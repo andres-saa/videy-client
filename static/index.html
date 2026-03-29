@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Videy Cliente</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0d0d1a;
+  --surface:  #16162a;
+  --surface2: #1e1e38;
+  --border:   #2a2a4a;
+  --purple:   #7c3aed;
+  --purpleL:  #a78bfa;
+  --purpleH:  #6d28d9;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --yellow:   #f59e0b;
+  --text:     #e2e8f0;
+  --muted:    #94a3b8;
+  --r:        12px;
+  --sw:       230px;
+}
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+/* ── Sidebar ── */
+.sidebar { width: var(--sw); height: 100vh; position: fixed; top: 0; left: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; }
+.logo { padding: 22px 18px 16px; border-bottom: 1px solid var(--border); }
+.logo h1 { font-size: 19px; font-weight: 800; color: var(--purpleL); letter-spacing: -0.5px; }
+.sec-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--green); background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2); border-radius: 20px; padding: 2px 7px; margin-top: 5px; }
+nav { flex: 1; padding: 10px; }
+.ni { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 13.5px; font-weight: 500; transition: all .15s; margin-bottom: 2px; user-select: none; }
+.ni:hover { background: var(--surface2); color: var(--text); }
+.ni.active { background: rgba(124,58,237,.15); color: var(--purpleL); }
+.ni svg { width: 17px; height: 17px; flex-shrink: 0; }
+.sb-foot { padding: 14px; border-top: 1px solid var(--border); }
+.acc-pill { display: flex; align-items: center; gap: 7px; padding: 9px 10px; background: var(--surface2); border-radius: 8px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.dot.off { background: var(--muted); }
+.acc-pill .em { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-pill .sub { font-size: 10px; color: var(--muted); }
+
+/* ── Main ── */
+main { margin-left: var(--sw); flex: 1; padding: 28px 32px; min-height: 100vh; }
+.sec { display: none; }
+.sec.active { display: block; }
+.sh { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; gap: 12px; }
+.sh h2 { font-size: 21px; font-weight: 700; }
+.sh p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* ── Stats ── */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; }
+.stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.stat .val { font-size: 30px; font-weight: 700; color: var(--purpleL); margin-top: 5px; line-height: 1; }
+.stat .val.sm { font-size: 14px; margin-top: 8px; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; }
+
+/* ── Account cards ── */
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.acard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; transition: border-color .15s; }
+.acard.on { border-color: var(--purple); }
+.acard-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--purple),#2563eb); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.amail { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ameta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.trow { background: var(--surface2); border-radius: 6px; padding: 7px 9px; margin-bottom: 7px; font-size: 11px; }
+.trow .tk { color: var(--muted); margin-bottom: 2px; }
+.trow .tv { font-family: monospace; color: var(--text); letter-spacing: .3px; }
+.abtns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ── Badges ── */
+.bdg { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+.bdg-g { background: rgba(16,185,129,.15); color: var(--green); }
+.bdg-p { background: rgba(124,58,237,.15); color: var(--purpleL); }
+.bdg-m { background: rgba(148,163,184,.1); color: var(--muted); }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-p  { background: var(--purple); color: #fff; }
+.btn-p:hover:not(:disabled)  { background: var(--purpleH); }
+.btn-s  { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-s:hover:not(:disabled)  { background: var(--border); }
+.btn-d  { background: rgba(239,68,68,.1); color: var(--red); border: 1px solid rgba(239,68,68,.2); }
+.btn-d:hover:not(:disabled)  { background: rgba(239,68,68,.2); }
+.btn-g  { background: rgba(16,185,129,.1); color: var(--green); border: 1px solid rgba(16,185,129,.2); }
+.btn-g:hover:not(:disabled)  { background: rgba(16,185,129,.2); }
+.sm  { padding: 5px 10px; font-size: 12px; }
+.ico { padding: 6px; }
+
+/* ── Videos grid ── */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.vcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; transition: border-color .15s, transform .15s; }
+.vcard:hover { border-color: var(--purple); transform: translateY(-2px); }
+.vthumb { width: 100%; aspect-ratio: 1; background: var(--surface2); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; }
+.vthumb img.thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.vthumb .tover { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%); pointer-events: none; }
+.vthumb .ticon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: .25; }
+.play { position: absolute; width: 44px; height: 44px; background: rgba(124,58,237,.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all .15s; box-shadow: 0 2px 16px rgba(0,0,0,.5); }
+.vthumb:hover .play { transform: scale(1.1); background: var(--purple); }
+.vbody { padding: 13px; }
+.vname { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 3px; }
+.vacc { font-size: 11px; color: var(--muted); margin-bottom: 9px; }
+.vurl { display: flex; align-items: center; gap: 5px; background: var(--surface2); border-radius: 6px; padding: 5px 8px; margin-bottom: 9px; }
+.vurl code { font-size: 10.5px; color: var(--purpleL); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.vbtns { display: flex; gap: 5px; }
+
+/* ── Upload ── */
+.uzone { border: 2px dashed var(--border); border-radius: var(--r); padding: 56px 40px; text-align: center; cursor: pointer; transition: all .2s; position: relative; }
+.uzone:hover, .uzone.drag { border-color: var(--purple); background: rgba(124,58,237,.05); }
+.uzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.uicon { width: 60px; height: 60px; margin: 0 auto 14px; background: rgba(124,58,237,.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.uzone h3 { font-size: 17px; margin-bottom: 5px; }
+.uzone p { color: var(--muted); font-size: 13px; }
+
+/* ── Form ── */
+.fg { margin-bottom: 15px; }
+.fl { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+.fi, .fs { width: 100%; padding: 9px 13px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13.5px; outline: none; transition: border-color .15s; }
+.fi:focus, .fs:focus { border-color: var(--purple); }
+.fs option { background: var(--surface2); }
+
+/* ── Progress ── */
+.prog-wrap { margin-top: 12px; }
+.prog-hd { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.pbar { width: 100%; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--purpleL)); border-radius: 3px; transition: width .2s; }
+
+/* ── Modal ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; width: 100%; max-width: 430px; position: relative; }
+.modal h3 { font-size: 17px; margin-bottom: 4px; }
+.modal > p { color: var(--muted); font-size: 12.5px; margin-bottom: 18px; }
+.mcl { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+.mcl:hover { color: var(--text); }
+.tabs { display: flex; gap: 4px; margin-bottom: 18px; }
+.tab { flex: 1; padding: 7px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; text-align: center; border: none; background: var(--surface2); color: var(--muted); transition: all .15s; }
+.tab.active { background: var(--purple); color: #fff; }
+.vmod { max-width: 680px; padding: 18px; }
+.vmod video { width: 100%; border-radius: 8px; margin-bottom: 10px; max-height: 420px; }
+
+/* ── Filter bar ── */
+.fbar { display: flex; gap: 8px; margin-bottom: 18px; align-items: center; flex-wrap: wrap; }
+
+/* ── Toast ── */
+.toasts { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 7px; z-index: 999; }
+.toast { display: flex; align-items: center; gap: 9px; padding: 11px 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 500; min-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: sli .2s ease; transition: opacity .3s; }
+.toast.ok  { border-color: var(--green); }
+.toast.err { border-color: var(--red); }
+@keyframes sli { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ── Bulk jobs ── */
+.bjob { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; margin-bottom: 14px; }
+.bjob-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.bjob-id { font-size: 13px; font-weight: 700; color: var(--purpleL); }
+.bjob-pbar { flex: 1; min-width: 120px; }
+.bjob-stats { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 12px; }
+.bjob-stats span { display: flex; align-items: center; gap: 4px; }
+.items-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+.items-table th { text-align: left; color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--border); font-weight: 500; }
+.items-table td { padding: 6px 8px; border-bottom: 1px solid rgba(42,42,74,.5); vertical-align: middle; }
+.items-table tr:last-child td { border-bottom: none; }
+.items-table .url-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.st-pending     { color: var(--muted); }
+.st-downloading { color: var(--yellow); }
+.st-uploading   { color: var(--purpleL); }
+.st-done        { color: var(--green); }
+.st-failed      { color: var(--red); }
+.st-cancelled   { color: var(--muted); text-decoration: line-through; }
+details summary { cursor: pointer; font-size: 12px; color: var(--muted); user-select: none; padding: 4px 0; }
+details summary:hover { color: var(--text); }
+
+/* ── Misc ── */
+.empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.empty .ei { font-size: 44px; margin-bottom: 10px; }
+.empty h3 { font-size: 15px; color: var(--text); margin-bottom: 5px; }
+.spin { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--purple); border-radius: 50%; animation: rot .7s linear infinite; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+a { color: var(--purpleL); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Curator ── */
+.clist-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+.clist-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px; cursor:pointer; transition:border-color .15s,transform .15s; }
+.clist-card:hover { border-color:var(--purple); transform:translateY(-2px); }
+.clist-name { font-weight:700; font-size:14px; margin-bottom:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.clist-meta { font-size:11px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; }
+.clist-meta span { display:inline-flex; align-items:center; gap:3px; }
+.clist-btns { display:flex; gap:5px; margin-top:12px; }
+/* Curator card grid */
+.cur-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; padding-bottom:16px; }
+.cur-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; cursor:pointer; transition:border-color .15s,transform .15s,opacity .15s; position:relative; }
+.cur-card:hover { border-color:var(--purple); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.3); }
+.cur-card.discarded { opacity:.32; }
+.cur-card.discarded:hover { opacity:.55; }
+.cur-thumb { width:100%; aspect-ratio:16/9; background:var(--surface2); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.cur-thumb img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s; }
+.cur-card:hover .cur-thumb img { transform:scale(1.04); }
+.cur-thumb-ph { display:flex; align-items:center; justify-content:center; width:100%; height:100%; opacity:.25; }
+.cur-thumb-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.35); opacity:0; transition:opacity .15s; }
+.cur-card:hover .cur-thumb-overlay { opacity:1; }
+.cur-play-btn { width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.5); transition:transform .15s; }
+.cur-card:hover .cur-play-btn { transform:scale(1.1); }
+.cur-disc-badge { position:absolute;top:6px;left:6px;background:rgba(239,68,68,.85);border-radius:4px;padding:1px 6px;font-size:10px;color:#fff;font-weight:600;backdrop-filter:blur(4px); }
+.cur-card-body { padding:9px 10px; }
+.cur-card-url { font-size:10.5px;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:7px; color:var(--purpleL); }
+.cur-card.discarded .cur-card-url { color:var(--muted); text-decoration:line-through; }
+.cur-card-btns { display:flex; gap:5px; }
+.curator-tabs { display:flex; gap:4px; }
+.curator-tabs .tab { padding:5px 12px; font-size:12px; }
+/* Preview modal */
+.cur-prev-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.cur-prev-pos { font-size:12px; color:var(--muted); font-weight:500; }
+</style>
+</head>
+<body>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <h1>▶ Videy Cliente</h1>
+    <div class="sec-badge">
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      AES-256-GCM
+    </div>
+  </div>
+  <nav>
+    <div class="ni active" data-sec="dashboard" onclick="goto('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="ni" data-sec="accounts" onclick="goto('accounts',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Cuentas
+    </div>
+    <div class="ni" data-sec="upload" onclick="goto('upload',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Subir Video
+    </div>
+    <div class="ni" data-sec="videos" onclick="goto('videos',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Mis Videos
+    </div>
+    <div class="ni" data-sec="curator" onclick="goto('curator',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Curador
+    </div>
+    <div class="ni" data-sec="bulk" onclick="goto('bulk',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      Masivo
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <div class="acc-pill">
+      <div class="dot off" id="sDot"></div>
+      <div style="overflow:hidden;min-width:0">
+        <div class="em" id="sEmail">Sin cuenta activa</div>
+        <div class="sub" id="sId"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="sec active" id="s-dashboard">
+    <div class="sh">
+      <div><h2>Dashboard</h2><p>Resumen de tu actividad</p></div>
+      <button class="btn btn-s sm" onclick="refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Actualizar
+      </button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Cuentas</div><div class="val" id="dAccs">–</div></div>
+      <div class="stat"><div class="lbl">Videos</div><div class="val" id="dVids">–</div></div>
+      <div class="stat"><div class="lbl">Cuenta Activa</div><div class="val sm" id="dActv">–</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <h3 style="font-size:14px;font-weight:600">Videos Recientes</h3>
+        <a href="#" onclick="goto('videos', document.querySelector('[data-sec=videos]'));return false" style="font-size:12px">Ver todos →</a>
+      </div>
+      <div id="dRecent"><div class="empty"><div class="spin"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section class="sec" id="s-accounts">
+    <div class="sh">
+      <div><h2>Cuentas Videy</h2><p>Gestiona múltiples cuentas</p></div>
+      <button class="btn btn-p" onclick="openAuthModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar Cuenta
+      </button>
+    </div>
+    <div class="agrid" id="agrid"><div class="empty"><div class="spin"></div></div></div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section class="sec" id="s-upload">
+    <div class="sh"><div><h2>Subir Video</h2><p>Sube un nuevo video a Videy</p></div></div>
+    <div style="max-width:540px">
+      <!-- tabs -->
+      <div class="bulk-src-tabs" id="uploadSrcTabs" style="margin-bottom:18px">
+        <button class="bst active" id="uTabFile" onclick="setUploadTab('file')">Archivo</button>
+        <button class="bst" id="uTabUrl"  onclick="setUploadTab('url')">Desde URL</button>
+      </div>
+
+      <!-- file pane -->
+      <div id="uPaneFile">
+        <div class="uzone" id="uzone">
+          <input type="file" id="filePick" accept="video/*" onchange="onFilePick(this)">
+          <div class="uicon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3 id="uzTitle">Arrastra tu video aquí</h3>
+          <p>o haz clic para seleccionar · MP4, MOV, AVI…</p>
+        </div>
+        <div style="margin-top:18px">
+          <div class="fg">
+            <label class="fl">Nombre personalizado <span style="color:var(--muted)">(opcional)</span></label>
+            <input type="text" class="fi" id="uName" placeholder="Deja vacío para usar el slug de Videy">
+          </div>
+          <div class="fg">
+            <label class="fl">Cuenta a usar</label>
+            <select class="fs" id="uAcc"><option value="">Cuenta activa</option></select>
+          </div>
+          <div id="uProgWrap" style="display:none">
+            <div class="prog-hd"><span>Subiendo…</span><span id="uPct">0%</span></div>
+            <div class="pbar"><div class="pfill" id="uFill" style="width:0%"></div></div>
+          </div>
+          <button class="btn btn-p" id="uBtn" onclick="doUpload()" style="width:100%;justify-content:center;margin-top:14px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Subir Video
+          </button>
+        </div>
+      </div>
+
+      <!-- url pane -->
+      <div id="uPaneUrl" style="display:none">
+        <div class="fg">
+          <label class="fl">URL del video <span style="color:var(--muted)">(enlace directo a MP4)</span></label>
+          <input type="url" class="fi" id="uUrlInput" placeholder="https://cdn.ejemplo.com/video.mp4">
+        </div>
+        <div class="fg">
+          <label class="fl">Nombre personalizado <span style="color:var(--muted)">(opcional)</span></label>
+          <input type="text" class="fi" id="uUrlName" placeholder="Deja vacío para usar el slug de Videy">
+        </div>
+        <div class="fg">
+          <label class="fl">Cuenta a usar</label>
+          <select class="fs" id="uUrlAcc"><option value="">Cuenta activa</option></select>
+        </div>
+        <div id="uUrlProgWrap" style="display:none">
+          <div class="prog-hd"><span>Descargando y subiendo…</span><span id="uUrlStatus">espera</span></div>
+          <div class="pbar"><div class="pfill" id="uUrlFill" style="width:0%;transition:width .4s"></div></div>
+        </div>
+        <button class="btn btn-p" id="uUrlBtn" onclick="doUploadFromUrl()" style="width:100%;justify-content:center;margin-top:14px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Subir desde URL
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section class="sec" id="s-videos">
+    <div class="sh"><div><h2>Mis Videos</h2><p>Biblioteca local de videos</p></div></div>
+    <div class="fbar">
+      <select class="fs" id="vFilter" onchange="loadVideos()" style="max-width:210px">
+        <option value="">Todas las cuentas</option>
+      </select>
+      <button class="btn btn-s sm" onclick="loadVideos()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Actualizar
+      </button>
+    </div>
+    <div class="vgrid" id="vgrid"><div class="empty"><div class="spin"></div></div></div>
+  </section>
+
+  <!-- CURATOR -->
+  <section class="sec" id="s-curator">
+    <div class="sh">
+      <div><h2>Curador de Listas</h2><p>Revisa y filtra URLs antes de la subida masiva</p></div>
+      <button class="btn btn-p" onclick="toggleCuratorUpload()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva Lista
+      </button>
+    </div>
+
+    <!-- Upload form -->
+    <div id="curatorUploadForm" style="display:none;max-width:520px;margin-bottom:22px">
+      <div class="card" style="padding:18px">
+        <div class="uzone" id="curatorZone" style="padding:22px;margin-bottom:12px">
+          <input type="file" id="curatorFile" accept=".txt,text/plain">
+          <div class="uicon" style="width:38px;height:38px;margin:0 auto 8px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <h3 id="curatorZoneTitle" style="font-size:13px;font-weight:600;margin-bottom:2px">Arrastra el .txt aquí</h3>
+          <p style="font-size:11.5px">Una URL por línea</p>
+        </div>
+        <div class="fg">
+          <label class="fl">Nombre de la lista</label>
+          <input type="text" class="fi" id="curatorName" placeholder="ej: Videos noviembre 2025" maxlength="200">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-p" id="curatorUploadBtn" onclick="uploadCuratorList()" style="flex:1;justify-content:center">Importar</button>
+          <button class="btn btn-s" onclick="toggleCuratorUpload()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lists grid -->
+    <div id="curatorLists"><div class="empty"><div class="spin"></div></div></div>
+
+    <!-- Detail view -->
+    <div id="curatorDetail" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn btn-s sm" onclick="closeCuratorDetail()">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Listas
+        </button>
+        <h3 id="curDetailName" style="font-size:16px;font-weight:700"></h3>
+        <span id="curDetailStats" style="font-size:12px;color:var(--muted)"></span>
+        <div style="flex:1"></div>
+        <button class="btn btn-s sm" onclick="exportCuratedList()">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar TXT
+        </button>
+        <button class="btn btn-g sm" onclick="sendCuratedToMassive()">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          → Masivo
+        </button>
+        <button class="btn btn-d sm" onclick="deleteCuratorListCurrent()">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="fbar" style="margin-bottom:10px">
+        <input type="text" class="fi" id="curSearch" placeholder="Buscar URL…"
+               style="max-width:260px;padding:6px 10px;font-size:12.5px"
+               oninput="renderCuratorItems()">
+        <div class="curator-tabs tabs">
+          <button class="tab active" data-cf="all"     onclick="setCuratorFilter('all',this)">Todos</button>
+          <button class="tab"        data-cf="kept"    onclick="setCuratorFilter('kept',this)">Conservar</button>
+          <button class="tab"        data-cf="discard" onclick="setCuratorFilter('discard',this)">Descartados</button>
+        </div>
+      </div>
+
+      <!-- Items grid -->
+      <div id="curItems" style="overflow-y:auto;max-height:65vh;padding-right:4px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)">
+        <span id="curItemsInfo"></span>
+        <button id="curLoadMore" class="btn btn-s sm" onclick="loadMoreCurator()" style="display:none">Cargar más</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BULK -->
+  <section class="sec" id="s-bulk">
+    <div class="sh"><div><h2>Subida Masiva</h2><p>Sube múltiples videos desde URLs · 1 video por minuto</p></div></div>
+
+    <div style="max-width:560px;margin-bottom:28px">
+      <!-- Source tabs -->
+      <div class="tabs" style="margin-bottom:16px" id="bulkSourceTabs">
+        <button class="tab active" onclick="setBulkSource('txt',this)">Archivo TXT</button>
+        <button class="tab" onclick="setBulkSource('curated',this)">Lista Curada</button>
+      </div>
+
+      <!-- TXT source -->
+      <div id="bulkSrcTxt">
+        <div class="uzone" id="bulkZone">
+          <input type="file" id="bulkFile" accept=".txt,text/plain" onchange="onBulkFile(this)">
+          <div class="uicon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h3 id="bulkZoneTitle">Arrastra tu archivo .txt aquí</h3>
+          <p>Una URL por línea · Las líneas con # se ignoran</p>
+        </div>
+        <div id="bulkPreview" style="display:none;margin-top:10px">
+          <div class="card" style="padding:12px 16px;font-size:12.5px;color:var(--muted)">
+            <span id="bulkCount" style="color:var(--purpleL);font-weight:700"></span> URLs detectadas
+            <div id="bulkPreviewList" style="margin-top:8px;max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:3px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated source -->
+      <div id="bulkSrcCurated" style="display:none">
+        <div class="fg">
+          <label class="fl">Selecciona una lista curada</label>
+          <select class="fs" id="bulkCuratedSel">
+            <option value="">Cargando listas…</option>
+          </select>
+        </div>
+        <div id="bulkCuratedInfo" style="font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:10px"></div>
+      </div>
+
+      <div class="fg" style="margin-top:14px">
+        <label class="fl">Cuenta</label>
+        <select class="fs" id="bulkAcc"><option value="">Cuenta activa</option></select>
+      </div>
+      <button class="btn btn-p" id="bulkBtn" onclick="submitBulk()" style="width:100%;justify-content:center">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        Crear Cola de Subida
+      </button>
+    </div>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:14px">Trabajos en cola</h3>
+    <div id="bulkJobs"><div class="empty"><div class="spin"></div></div></div>
+  </section>
+
+</main>
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- Auth modal -->
+<div class="overlay" id="mAuth">
+  <div class="modal">
+    <button class="mcl" onclick="closeM('mAuth')">✕</button>
+    <h3>Agregar Cuenta</h3>
+    <p>Inicia sesión o crea una nueva cuenta de Videy</p>
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('login',this)">Iniciar Sesión</button>
+      <button class="tab" onclick="setTab('signup',this)">Crear Cuenta</button>
+    </div>
+    <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="aEmail" placeholder="correo@ejemplo.com"></div>
+    <div class="fg"><label class="fl">Contraseña</label><input type="password" class="fi" id="aPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAuth()"></div>
+    <div class="fg" style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" id="aActive" checked style="accent-color:var(--purple);width:14px;height:14px">
+      <label for="aActive" style="font-size:12.5px;cursor:pointer">Activar esta cuenta automáticamente</label>
+    </div>
+    <button class="btn btn-p" id="aBtn" onclick="doAuth()" style="width:100%;justify-content:center">Iniciar Sesión</button>
+  </div>
+</div>
+
+<!-- Curator video preview modal -->
+<div class="overlay" id="mCurPreview">
+  <div class="modal vmod" style="max-width:740px;padding:18px">
+    <button class="mcl" onclick="closeCurPreview()">✕</button>
+    <div class="cur-prev-nav">
+      <button class="btn btn-s sm" onclick="curNavPrev()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Anterior
+      </button>
+      <span class="cur-prev-pos" id="curPreviewPos">1 / 1</span>
+      <button class="btn btn-s sm" onclick="curNavNext()">
+        Siguiente
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <video id="curPreviewVid" controls style="width:100%;border-radius:10px;max-height:420px;background:#000;margin-bottom:10px;display:block"></video>
+    <div class="vurl" style="margin-bottom:10px">
+      <code id="curPreviewUrl" style="font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--purpleL)"></code>
+      <a id="curPreviewOpen" href="#" target="_blank" rel="noopener" class="btn btn-s sm ico" title="Abrir en nueva pestaña">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+    <button id="curPreviewToggle" class="btn btn-d" style="width:100%;justify-content:center;font-size:14px" onclick="toggleCurrentItemInPreview()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      Descartar
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">Teclas: ← → navegar · D descartar/restaurar · Esc cerrar</p>
+  </div>
+</div>
+
+<!-- Cover upload modal -->
+<div class="overlay" id="mCover">
+  <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto">
+    <button class="mcl" onclick="closeM('mCover')">✕</button>
+    <h3>Portadas del video</h3>
+    <p id="mCoverDesc" style="color:var(--muted);font-size:12.5px;margin-bottom:14px">Cargando…</p>
+
+    <!-- Link format info -->
+    <div class="trow" style="margin-bottom:14px;font-size:11.5px;color:var(--muted)">
+      <span style="color:var(--purpleL)">cdn.videyz</span><span id="mCoverLinkExample">/001{slug}.mp4</span>
+      &nbsp;— cada portada genera su propio link
+    </div>
+
+    <!-- Current covers -->
+    <div id="mCoversList" style="margin-bottom:14px">
+      <div class="fl" style="margin-bottom:8px">Portadas actuales</div>
+      <div id="mCoversGrid" style="display:flex;gap:8px;flex-wrap:wrap;min-height:48px;align-items:center">
+        <span style="color:var(--muted);font-size:12px">Cargando…</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="fl" style="margin:12px 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.5px">Agregar nueva portada</div>
+
+    <!-- Drop zone -->
+    <div class="uzone" id="coverZone" style="padding:22px;margin-bottom:12px">
+      <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp,image/gif">
+      <img id="coverPreview" style="max-height:90px;border-radius:8px;display:none;margin:0 auto 8px;object-fit:cover" alt="preview">
+      <div id="coverZoneText">
+        <div class="uicon" style="width:34px;height:34px;margin:0 auto 7px">
+          <svg width="18" height="18" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:2px">Arrastra una imagen</h3>
+        <p style="font-size:11.5px">JPG, PNG, WEBP o GIF</p>
+      </div>
+    </div>
+
+    <!-- Slug preview -->
+    <div class="fg">
+      <label class="fl">Slug que se generará</label>
+      <div class="trow" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <code id="mCoverSlug" style="color:var(--purpleL);font-size:12px;word-break:break-all">Calculando…</code>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="fg">
+      <label class="fl">Título <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+      <input type="text" class="fi" id="mCoverTitle" placeholder="ej: Mi video genial" maxlength="200">
+    </div>
+
+    <button class="btn btn-p" id="mCoverBtn" onclick="doCoverUpload()" style="width:100%;justify-content:center">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Subir Portada
+    </button>
+  </div>
+</div>
+
+<!-- Video preview modal -->
+<div class="overlay" id="mVideo">
+  <div class="modal vmod">
+    <button class="mcl" onclick="closeVM()">✕</button>
+    <h3 id="mvTitle" style="margin-bottom:12px"></h3>
+    <video id="mvVid" controls></video>
+    <div class="vurl" style="margin-bottom:0">
+      <code id="mvUrl"></code>
+      <button class="btn btn-s sm ico" onclick="copy(document.getElementById('mvUrl').textContent)" title="Copiar URL">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+// SECURITY MODULE  –  AES-256-GCM + PBKDF2-SHA256
+// ════════════════════════════════════════════════════
+const Sec = (() => {
+  const RAW  = "1003.Pazw";
+  const SALT = "videy-cliente-v1-salt";
+  let key = null, hash = null;
+  const te = s => new TextEncoder().encode(s);
+
+  async function init() {
+    // X-Client-Secret header = hex(SHA-256(RAW))
+    const hBuf = await crypto.subtle.digest("SHA-256", te(RAW));
+    hash = [...new Uint8Array(hBuf)].map(b => b.toString(16).padStart(2,"0")).join("");
+
+    // AES-256-GCM key via PBKDF2
+    const km = await crypto.subtle.importKey("raw", te(RAW), "PBKDF2", false, ["deriveKey"]);
+    key = await crypto.subtle.deriveKey(
+      { name:"PBKDF2", salt:te(SALT), iterations:100000, hash:"SHA-256" },
+      km, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]
+    );
+  }
+
+  async function enc(data) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, key, te(JSON.stringify(data)));
+    const out = new Uint8Array(12 + ct.byteLength);
+    out.set(iv); out.set(new Uint8Array(ct), 12);
+    return btoa(String.fromCharCode(...out));
+  }
+
+  async function dec(token) {
+    const raw = Uint8Array.from(atob(token), c => c.charCodeAt(0));
+    const pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv:raw.slice(0,12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  return { init, enc, dec, hdr: () => hash };
+})();
+
+// ════════════════════════════════════════════════════
+// API MODULE
+// ════════════════════════════════════════════════════
+const api = (() => {
+  async function r(method, path, body = null) {
+    const hdrs = { "X-Client-Secret": Sec.hdr() };
+    let rb;
+    if (body instanceof FormData) {
+      rb = body;
+    } else if (body !== null) {
+      hdrs["Content-Type"] = "application/json";
+      rb = JSON.stringify({ enc: await Sec.enc(body) });
+    }
+    const res = await fetch(path, { method, headers: hdrs, body: rb });
+    if (res.status === 204) return null;
+    const j = await res.json();
+    const d = j.enc ? await Sec.dec(j.enc) : j;
+    if (!res.ok) throw new Error(d?.detail || JSON.stringify(d));
+    return d;
+  }
+
+  function upload(fd, onProg) {
+    return new Promise((ok, fail) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", "/videos/upload");
+      x.setRequestHeader("X-Client-Secret", Sec.hdr());
+      x.upload.onprogress = e => e.lengthComputable && onProg && onProg(e.loaded / e.total);
+      x.onload = async () => {
+        try {
+          const j = JSON.parse(x.responseText);
+          const d = j.enc ? await Sec.dec(j.enc) : j;
+          x.status >= 400 ? fail(new Error(d?.detail||"Error")) : ok(d);
+        } catch(e){ fail(e); }
+      };
+      x.onerror = () => fail(new Error("Error de red"));
+      x.send(fd);
+    });
+  }
+
+  return {
+    signup:    (em,pw,sa=true) => r("POST",`/auth/signup?set_active=${sa}`,{email:em,password:pw}),
+    login:     (em,pw,sa=true) => r("POST",`/auth/login?set_active=${sa}`,{email:em,password:pw}),
+    accounts:  ()     => r("GET","/accounts"),
+    setActive: (id)   => r("POST",`/accounts/${id}/set-active`),
+    info:      (id)   => r("GET",`/accounts/${id}/info`),
+    sync:      (id)   => r("GET",`/accounts/${id}/sync`),
+    delAcc:    (id)   => r("DELETE",`/accounts/${id}`),
+    videos:    (aid)  => r("GET",`/videos${aid?`?account_id=${aid}`:""}`),
+    rename:    (s,n)  => r("PATCH",`/videos/${s}?name=${encodeURIComponent(n)}`),
+    delVid:    (s)    => r("DELETE",`/videos/${s}`),
+    upload,
+  };
+})();
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let accs = [], vids = [], authTab = "login", selFile = null;
+
+// ════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════
+function toast(msg, type = "ok") {
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span style="color:${type==="ok"?"var(--green)":"var(--red)"};font-size:15px">${type==="ok"?"✓":"✕"}</span><span>${msg}</span>`;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(() => { el.style.opacity="0"; setTimeout(()=>el.remove(),350); }, 3200);
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function goto(sec, el) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".ni").forEach(n => n.classList.remove("active"));
+  document.getElementById(`s-${sec}`).classList.add("active");
+  if (el) el.classList.add("active");
+  if (sec === "dashboard") loadDash();
+  if (sec === "accounts")  renderAccs();
+  if (sec === "videos")    { autoSync().then(() => loadVideos()); }
+  if (sec === "upload")    fillSelects();
+  if (sec === "bulk")      { fillBulkSelect(); loadBulkJobs(); fillBulkCuratedSelect(); }
+  if (sec === "curator")   { loadCuratorLists(); }
+}
+
+// ════════════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════════════
+function openAuthModal() { closeM(""); document.getElementById("mAuth").classList.add("open"); }
+function closeM(id)      { document.querySelectorAll(".overlay").forEach(o => o.classList.remove("open")); }
+function closeVM()       { const v=document.getElementById("mvVid"); v.pause(); v.src=""; closeM(""); }
+
+function setTab(tab, el) {
+  authTab = tab;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("aBtn").textContent = tab === "login" ? "Iniciar Sesión" : "Crear Cuenta";
+}
+
+// ════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════
+async function doAuth() {
+  const em = document.getElementById("aEmail").value.trim();
+  const pw = document.getElementById("aPass").value;
+  const sa = document.getElementById("aActive").checked;
+  if (!em || !pw) return toast("Completa los campos", "err");
+  const btn = document.getElementById("aBtn");
+  btn.disabled = true; btn.textContent = "Cargando…";
+  try {
+    const fn = authTab === "login" ? api.login : api.signup;
+    const d  = await fn(em, pw, sa);
+    toast(`${authTab==="login"?"Sesión iniciada":"Cuenta creada"}: ${d.email}`);
+    closeM("");
+    await refreshAll();
+  } catch(e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authTab === "login" ? "Iniciar Sesión" : "Crear Cuenta";
+  }
+}
+
+// ════════════════════════════════════════════════════
+// ACCOUNTS
+// ════════════════════════════════════════════════════
+async function renderAccs() {
+  const g = document.getElementById("agrid");
+  g.innerHTML = `<div class="empty"><div class="spin"></div></div>`;
+  try {
+    accs = await api.accounts();
+    if (!accs.length) {
+      g.innerHTML = `<div class="empty"><div class="ei">👤</div><h3>Sin cuentas</h3><p>Agrega tu primera cuenta de Videy</p></div>`;
+    } else {
+      g.innerHTML = accs.map(accCard).join("");
+    }
+    updateSidebar();
+  } catch(e) {
+    g.innerHTML = `<div class="empty"><h3>Error al cargar</h3><p>${e.message}</p></div>`;
+  }
+}
+
+function accCard(a) {
+  const ini = a.email.substring(0,2).toUpperCase();
+  return `<div class="acard${a.is_active?" on":""}">
+    <div class="acard-head">
+      <div class="avatar">${ini}</div>
+      <div style="overflow:hidden;min-width:0;flex:1">
+        <div class="amail">${a.email}</div>
+        <div class="ameta">ID #${a.id} · ${a.is_active?'<span class="bdg bdg-g">● Activa</span>':'<span class="bdg bdg-m">Inactiva</span>'}</div>
+      </div>
+    </div>
+    <div class="trow"><div class="tk">API Key</div><div class="tv">${a.token_key.slice(0,8)}••••••••</div></div>
+    <div class="trow"><div class="tk">API Secret</div><div class="tv">${a.token_secret.slice(0,8)}••••••••</div></div>
+    <div class="abtns">
+      ${!a.is_active?`<button class="btn btn-g sm" onclick="actAcc(${a.id})">Activar</button>`:""}
+      <button class="btn btn-s sm" onclick="infoAcc(${a.id})">Info</button>
+      <button class="btn btn-s sm" onclick="syncAcc(${a.id})">Sync</button>
+      <button class="btn btn-d sm" onclick="delAcc(${a.id},'${a.email.replace(/'/g,"\\'")}')">Eliminar</button>
+    </div>
+  </div>`;
+}
+
+async function actAcc(id) {
+  try { await api.setActive(id); toast("Cuenta activada"); await refreshAll(); }
+  catch(e) { toast(e.message,"err"); }
+}
+
+async function infoAcc(id) {
+  try { const d = await api.info(id); toast(`Videy → ${d.email} · status: ${d.status?"OK":"Error"}`); }
+  catch(e) { toast(e.message,"err"); }
+}
+
+async function syncAcc(id) {
+  try {
+    const d = await api.sync(id);
+    toast(`Sync: ${d.synced} nuevos de ${d.total_remote} videos en Videy`);
+    if (document.getElementById("s-videos").classList.contains("active")) loadVideos();
+  } catch(e) { toast(e.message,"err"); }
+}
+
+async function delAcc(id, em) {
+  if (!confirm(`¿Eliminar la cuenta ${em}?\n(No se borra en Videy, solo localmente)`)) return;
+  try { await api.delAcc(id); toast("Cuenta eliminada"); await refreshAll(); }
+  catch(e) { toast(e.message,"err"); }
+}
+
+// ════════════════════════════════════════════════════
+// VIDEOS
+// ════════════════════════════════════════════════════
+async function loadVideos() {
+  const g  = document.getElementById("vgrid");
+  const fv = document.getElementById("vFilter")?.value || "";
+  g.innerHTML = `<div class="empty"><div class="spin"></div></div>`;
+  try {
+    vids = await api.videos(fv || null);
+    if (vids.length) {
+      g.innerHTML = vids.map(vidCard).join("");
+      // Si algún video no tiene miniatura generada aún → pedir al backend que las genere
+      const missing = vids.filter(v => !v.thumb_url);
+      if (missing.length) triggerThumbGeneration();
+    } else {
+      g.innerHTML = `<div class="empty"><div class="ei">🎬</div><h3>Sin videos</h3><p>Sube tu primer video en la sección "Subir Video"</p></div>`;
+    }
+  } catch(e) {
+    g.innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`;
+  }
+}
+
+function vidCard(v) {
+  const dt = new Date(v.created_at).toLocaleDateString("es",{year:"numeric",month:"short",day:"numeric"});
+  const nm = v.name.replace(/'/g,"\\'").replace(/"/g,"&quot;");
+  const ur = v.url.replace(/'/g,"\\'");
+  const thumbSrc = `/static/thumbs/${v.slug}.jpg`;
+  return `<div class="vcard">
+    <div class="vthumb" onclick="prevVid('${ur}','${nm}')">
+      <img class="thumb" src="${thumbSrc}" alt=""
+           data-slug="${v.slug}"
+           onload="onThumbLoad(this)"
+           onerror="onThumbError(this,'${v.slug}')">
+      <div class="tover"></div>
+      <div class="ticon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="play"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </div>
+    <div class="vbody">
+      <div class="vname" title="${v.name}">${v.name}</div>
+      <div class="vacc">${v.account_email||"Sin cuenta"} · ${dt}</div>
+      <div class="vurl"><code title="${v.url}">${v.url}</code>
+        <button class="btn btn-s sm ico" onclick="copy('${ur}')" title="Copiar URL">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+      </div>
+      <div class="vbtns">
+        <button class="btn btn-s sm" onclick="renVid('${v.slug}','${nm}')">Renombrar</button>
+        <button class="btn btn-g sm" onclick="openCoverModal('${v.slug}','${nm}')">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Portada
+        </button>
+        <button class="btn btn-d sm" onclick="delVid('${v.slug}')">Eliminar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function renVid(slug, cur) {
+  const n = prompt("Nuevo nombre:", cur);
+  if (!n || n === cur) return;
+  try { await api.rename(slug, n); toast("Renombrado"); loadVideos(); }
+  catch(e) { toast(e.message,"err"); }
+}
+
+async function delVid(slug) {
+  if (!confirm("¿Eliminar de la DB local?\n(No se borra de Videy)")) return;
+  try { await api.delVid(slug); toast("Eliminado localmente"); loadVideos(); }
+  catch(e) { toast(e.message,"err"); }
+}
+
+// ════════════════════════════════════════════════════
+// COVER UPLOAD
+// ════════════════════════════════════════════════════
+let _coverVideoSlug = null;
+let _coverFile      = null;
+let _coverNextId    = "001";
+
+async function openCoverModal(slug, name) {
+  _coverVideoSlug = slug;
+  _coverFile = null;
+
+  // Reset form
+  document.getElementById("coverFile").value = "";
+  document.getElementById("coverPreview").style.display = "none";
+  document.getElementById("coverZoneText").style.display = "block";
+  document.getElementById("mCoverTitle").value = (name && name !== slug) ? name : "";
+  document.getElementById("mCoverSlug").textContent = "Calculando…";
+  document.getElementById("mCoverBtn").innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Subir Portada`;
+  document.getElementById("mCoverBtn").disabled = false;
+  document.getElementById("mCoverDesc").textContent = `${name}  ·  ${slug}`;
+  document.getElementById("mCoversGrid").innerHTML = `<span style="color:var(--muted);font-size:12px"><div class="spin" style="width:14px;height:14px;border-width:2px;display:inline-block"></div></span>`;
+
+  document.getElementById("mCover").classList.add("open");
+
+  // Fetch covers for this specific video
+  try {
+    const res = await fetch(`/covers?video_slug=${encodeURIComponent(slug)}`);
+    const videoCovers = await res.json();
+    _renderModalCovers(videoCovers, slug);
+
+    // Also fetch ALL covers to get the global max photo_id
+    const resAll = await fetch("/covers");
+    const allCovers = await resAll.json();
+    const ids = allCovers.map(c => parseInt(c.photo_id, 10)).filter(n => !isNaN(n));
+    const maxId = ids.length ? Math.max(...ids) : 0;
+    _coverNextId = String(maxId + 1).padStart(3, "0");
+  } catch {
+    _coverNextId = "001";
+    document.getElementById("mCoversGrid").innerHTML = `<span style="color:var(--muted);font-size:12px">Sin portadas aún</span>`;
+  }
+  document.getElementById("mCoverSlug").textContent = _coverNextId + slug;
+}
+
+function _coverMp4Url(combinedSlug) {
+  return `${location.protocol}//${location.host}/${combinedSlug}.mp4`;
+}
+
+function _renderModalCovers(covers, videoSlug) {
+  const grid = document.getElementById("mCoversGrid");
+  if (!covers.length) {
+    grid.innerHTML = `<span style="color:var(--muted);font-size:12px">Sin portadas aún</span>`;
+    return;
+  }
+  grid.innerHTML = covers.map(c => {
+    const mp4Url = _coverMp4Url(c.combined_slug);
+    return `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;width:100%;display:flex;align-items:stretch;gap:0">
+      <!-- Thumbnail -->
+      <div style="position:relative;flex-shrink:0;width:96px;height:60px;background:var(--bg)">
+        <img src="${c.image_url}" alt=""
+             style="width:96px;height:60px;object-fit:cover;display:block"
+             onerror="this.style.display='none'">
+        <div style="position:absolute;top:3px;left:3px;background:rgba(0,0,0,.65);border-radius:3px;padding:1px 5px;font-size:10px;color:#fff;font-family:monospace">#${c.photo_id}</div>
+      </div>
+      <!-- Link + actions -->
+      <div style="flex:1;min-width:0;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;gap:5px">
+        <code style="font-size:10.5px;color:var(--purpleL);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block"
+              title="${mp4Url}">${mp4Url}</code>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-s sm" onclick="copy('${mp4Url}')" style="padding:3px 8px;font-size:10px">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+          <a href="${mp4Url}" target="_blank" rel="noopener" class="btn btn-s sm" style="padding:3px 8px;font-size:10px">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Abrir
+          </a>
+          <button class="btn btn-d sm" onclick="deleteCoverFromModal('${c.combined_slug}','${videoSlug}')" style="padding:3px 8px;font-size:10px">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function deleteCoverFromModal(combinedSlug, videoSlug) {
+  if (!confirm(`¿Eliminar portada ${combinedSlug}?`)) return;
+  try {
+    const res = await fetch(`/covers/${encodeURIComponent(combinedSlug)}`, {
+      method: "DELETE",
+      headers: { "X-Client-Secret": Sec.hdr() },
+    });
+    if (res.status === 204 || res.ok) {
+      toast("Portada eliminada");
+      // Refresh the modal covers list
+      const r2 = await fetch(`/covers?video_slug=${encodeURIComponent(videoSlug)}`);
+      _renderModalCovers(await r2.json(), videoSlug);
+    } else {
+      const j = await res.json();
+      const d = j.enc ? await Sec.dec(j.enc) : j;
+      toast(d?.detail || "Error al eliminar", "err");
+    }
+  } catch(e) { toast("Error de red", "err"); }
+}
+
+// Drop zone for cover image
+document.getElementById("coverZone").addEventListener("dragover", e => {
+  e.preventDefault();
+  document.getElementById("coverZone").classList.add("drag");
+});
+document.getElementById("coverZone").addEventListener("dragleave", () => {
+  document.getElementById("coverZone").classList.remove("drag");
+});
+document.getElementById("coverZone").addEventListener("drop", e => {
+  e.preventDefault();
+  document.getElementById("coverZone").classList.remove("drag");
+  const f = e.dataTransfer.files[0];
+  if (f) _setCoverFile(f);
+});
+document.getElementById("coverFile").addEventListener("change", e => {
+  if (e.target.files[0]) _setCoverFile(e.target.files[0]);
+});
+
+function _setCoverFile(file) {
+  _coverFile = file;
+  const preview = document.getElementById("coverPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+  document.getElementById("coverZoneText").style.display = "none";
+}
+
+
+async function doCoverUpload() {
+  if (!_coverFile) { toast("Selecciona una imagen primero", "err"); return; }
+  const combinedSlug = _coverNextId + _coverVideoSlug;
+  const title = document.getElementById("mCoverTitle").value.trim();
+
+  const btn = document.getElementById("mCoverBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spin" style="width:14px;height:14px;border-width:2px"></div> Subiendo…`;
+
+  const fd = new FormData();
+  fd.append("combined_slug", combinedSlug);
+  fd.append("image", _coverFile);
+  if (title) fd.append("title", title);
+
+  try {
+    const res = await fetch("/covers", {
+      method:  "POST",
+      headers: { "X-Client-Secret": Sec.hdr() },
+      body:    fd,
+    });
+    const j = await res.json();
+    const d = j.enc ? await Sec.dec(j.enc) : j;
+    if (!res.ok) throw new Error(d?.detail || "Error al subir");
+
+    const mp4Link = _coverMp4Url(d.combined_slug);
+    toast(`Portada lista: ${mp4Link}`);
+
+    // Refresh covers grid in modal
+    const r2 = await fetch(`/covers?video_slug=${encodeURIComponent(_coverVideoSlug)}`);
+    _renderModalCovers(await r2.json(), _coverVideoSlug);
+
+    // Prepare for next upload
+    _coverFile = null;
+    document.getElementById("coverFile").value = "";
+    document.getElementById("coverPreview").style.display = "none";
+    document.getElementById("coverZoneText").style.display = "block";
+    _coverNextId = String(parseInt(_coverNextId, 10) + 1).padStart(3, "0");
+    document.getElementById("mCoverSlug").textContent = _coverNextId + _coverVideoSlug;
+
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Subir otra`;
+
+  } catch(e) {
+    toast(e.message, "err");
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Subir Portada`;
+  }
+}
+
+function prevVid(url, name) {
+  document.getElementById("mvTitle").textContent = name;
+  document.getElementById("mvUrl").textContent   = url;
+  document.getElementById("mvVid").src           = url;
+  document.getElementById("mVideo").classList.add("open");
+}
+
+// ════════════════════════════════════════════════════
+// UPLOAD
+// ════════════════════════════════════════════════════
+function onFilePick(inp) {
+  if (inp.files.length) { selFile = inp.files[0]; document.getElementById("uzTitle").textContent = selFile.name; }
+}
+
+const uzone = document.getElementById("uzone");
+uzone.addEventListener("dragover", e => { e.preventDefault(); uzone.classList.add("drag"); });
+uzone.addEventListener("dragleave", () => uzone.classList.remove("drag"));
+uzone.addEventListener("drop", e => {
+  e.preventDefault(); uzone.classList.remove("drag");
+  const f = e.dataTransfer.files[0];
+  if (f) { selFile = f; document.getElementById("uzTitle").textContent = f.name; }
+});
+
+async function doUpload() {
+  if (!selFile) return toast("Selecciona un video primero","err");
+  const name   = document.getElementById("uName").value.trim();
+  const accId  = document.getElementById("uAcc").value;
+  const fd     = new FormData();
+  fd.append("file", selFile);
+  if (name)  fd.append("name", name);
+  if (accId) fd.append("account_id", accId);
+  const btn = document.getElementById("uBtn");
+  btn.disabled = true;
+  document.getElementById("uProgWrap").style.display = "block";
+  try {
+    const d = await api.upload(fd, pct => {
+      const p = Math.round(pct * 100);
+      document.getElementById("uFill").style.width = p + "%";
+      document.getElementById("uPct").textContent  = p + "%";
+    });
+    toast(`Video subido: ${d.name}`);
+    selFile = null;
+    document.getElementById("uzTitle").textContent = "Arrastra tu video aquí";
+    document.getElementById("uName").value = "";
+    document.getElementById("uProgWrap").style.display = "none";
+    document.getElementById("uFill").style.width = "0%";
+  } catch(e) {
+    toast(e.message,"err");
+    document.getElementById("uProgWrap").style.display = "none";
+  } finally { btn.disabled = false; }
+}
+
+function setUploadTab(tab) {
+  const isFile = tab === "file";
+  document.getElementById("uPaneFile").style.display = isFile ? "" : "none";
+  document.getElementById("uPaneUrl").style.display  = isFile ? "none" : "";
+  document.getElementById("uTabFile").classList.toggle("active", isFile);
+  document.getElementById("uTabUrl").classList.toggle("active", !isFile);
+}
+
+async function doUploadFromUrl() {
+  const url   = document.getElementById("uUrlInput").value.trim();
+  const name  = document.getElementById("uUrlName").value.trim();
+  const accId = document.getElementById("uUrlAcc").value;
+  if (!url) return toast("Ingresa una URL de video","err");
+  const btn  = document.getElementById("uUrlBtn");
+  const wrap = document.getElementById("uUrlProgWrap");
+  const fill = document.getElementById("uUrlFill");
+  const stat = document.getElementById("uUrlStatus");
+  btn.disabled = true;
+  wrap.style.display = "block";
+  fill.style.width = "30%";
+  stat.textContent = "descargando…";
+  try {
+    const body = { url };
+    if (name)  body.name = name;
+    if (accId) body.account_id = parseInt(accId);
+    fill.style.width = "60%";
+    stat.textContent = "subiendo a Videy…";
+    const d = await apiReq("POST", "/videos/upload-from-url", body);
+    fill.style.width = "100%";
+    stat.textContent = "listo";
+    toast(`Video subido: ${d.name}`);
+    document.getElementById("uUrlInput").value = "";
+    document.getElementById("uUrlName").value  = "";
+    setTimeout(() => { wrap.style.display = "none"; fill.style.width = "0%"; }, 1200);
+    loadVideos();
+  } catch(e) {
+    toast(e.message,"err");
+    wrap.style.display = "none";
+  } finally { btn.disabled = false; }
+}
+
+// ════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════
+async function autoSync() {
+  if (!accs.length) return 0;
+  let total = 0;
+  await Promise.all(accs.map(async a => {
+    try {
+      const r = await api.sync(a.id);
+      total += r.synced;
+    } catch(_) {}
+  }));
+  return total;
+}
+
+async function loadDash(withSync = false) {
+  const rc = document.getElementById("dRecent");
+  try {
+    accs = await api.accounts();
+    updateSidebar(); fillSelects();
+
+    if (withSync && accs.length) {
+      rc.innerHTML = `<div class="empty"><div class="spin"></div><p style="margin-top:10px;font-size:12px;color:var(--muted)">Sincronizando con Videy…</p></div>`;
+      const nuevos = await autoSync();
+      if (nuevos > 0) toast(`Sincronizados ${nuevos} video${nuevos>1?"s":""} de Videy`);
+    }
+
+    vids = await api.videos();
+    document.getElementById("dAccs").textContent = accs.length;
+    document.getElementById("dVids").textContent = vids.length;
+    const act = accs.find(a => a.is_active);
+    document.getElementById("dActv").textContent = act ? act.email : "Ninguna";
+
+    const rv = vids.slice(0, 4);
+    if (rv.length) {
+      rc.innerHTML = `<div class="vgrid">${rv.map(vidCard).join("")}</div>`;
+      if (rv.some(v => !v.thumb_url)) triggerThumbGeneration();
+    } else {
+      rc.innerHTML = `<div class="empty" style="padding:20px"><p>Sin videos. <a href="#" onclick="goto('upload',document.querySelector('[data-sec=upload]'));return false">Sube el primero</a></p></div>`;
+    }
+  } catch(e) { console.error("loadDash:", e); }
+}
+
+// ════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════
+function updateSidebar() {
+  const a = accs.find(x => x.is_active);
+  document.getElementById("sEmail").textContent = a ? a.email : "Sin cuenta activa";
+  document.getElementById("sId").textContent    = a ? `ID #${a.id}` : "";
+  document.getElementById("sDot").className     = "dot" + (a ? "" : " off");
+}
+
+function fillSelects() {
+  const opts = accs.map(a => `<option value="${a.id}">${a.email}${a.is_active?" ✓":""}</option>`).join("");
+  document.getElementById("uAcc").innerHTML    = `<option value="">Cuenta activa</option>${opts}`;
+  document.getElementById("uUrlAcc").innerHTML = `<option value="">Cuenta activa</option>${opts}`;
+  document.getElementById("vFilter").innerHTML = `<option value="">Todas las cuentas</option>${opts}`;
+}
+
+function fillBulkSelect() {
+  const opts = accs.map(a => `<option value="${a.id}">${a.email}${a.is_active?" ✓":""}</option>`).join("");
+  document.getElementById("bulkAcc").innerHTML = `<option value="">Cuenta activa</option>${opts}`;
+}
+
+function copy(text) {
+  navigator.clipboard?.writeText(text).then(() => toast("URL copiada")).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); toast("URL copiada");
+  });
+}
+
+async function refreshAll() {
+  try {
+    accs = await api.accounts().catch(()=>[]);
+    await autoSync();
+    vids = await api.videos().catch(()=>[]);
+  } catch(_){}
+  updateSidebar(); fillSelects();
+  const active = document.querySelector(".sec.active");
+  if (active?.id === "s-dashboard") loadDash();
+  else if (active?.id === "s-accounts") renderAccs();
+  else if (active?.id === "s-videos") loadVideos();
+}
+
+// ════════════════════════════════════════════════════
+// THUMBNAIL POLLING  –  auto-retry hasta que el backend genere la imagen
+// ════════════════════════════════════════════════════
+const pendingThumbs = new Set();
+let thumbPollTimer  = null;
+
+function onThumbLoad(img) {
+  img.style.display = "block";
+  pendingThumbs.delete(img.dataset.slug);
+  if (pendingThumbs.size === 0) stopThumbPoll();
+}
+
+function onThumbError(img, slug) {
+  img.style.display = "none";
+  pendingThumbs.add(slug);
+  startThumbPoll();
+}
+
+function startThumbPoll() {
+  if (thumbPollTimer) return;
+  // Intentar cada 5 s para las miniaturas pendientes
+  thumbPollTimer = setInterval(retryPendingThumbs, 5000);
+}
+
+function stopThumbPoll() {
+  clearInterval(thumbPollTimer);
+  thumbPollTimer = null;
+}
+
+function retryPendingThumbs() {
+  if (!pendingThumbs.size) { stopThumbPoll(); return; }
+  for (const slug of pendingThumbs) {
+    // Buscar TODOS los <img> con ese slug (puede estar en dashboard y en videos a la vez)
+    document.querySelectorAll(`img[data-slug="${slug}"]`).forEach(img => {
+      const fresh = `/static/thumbs/${slug}.jpg?t=${Date.now()}`;
+      img.onload  = () => onThumbLoad(img);
+      img.onerror = () => { img.style.display = "none"; };
+      img.src     = fresh;
+    });
+  }
+}
+
+// Dispara la generación en el backend y arranca el poll
+function triggerThumbGeneration() {
+  apiReq("POST", "/system/thumbs/generate").catch(() => {});
+  startThumbPoll();
+}
+
+// ════════════════════════════════════════════════════
+// BULK UPLOAD
+// ════════════════════════════════════════════════════
+let bulkUrls = [], bulkPollTimer = null;
+
+function onBulkFile(inp) {
+  if (!inp.files.length) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/);
+    bulkUrls = lines.map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+    document.getElementById("bulkZoneTitle").textContent = inp.files[0].name;
+    const preview = document.getElementById("bulkPreview");
+    const list    = document.getElementById("bulkPreviewList");
+    document.getElementById("bulkCount").textContent = bulkUrls.length;
+    list.innerHTML = bulkUrls.slice(0, 8).map(u =>
+      `<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)">${u}</div>`
+    ).join("") + (bulkUrls.length > 8 ? `<div style="color:var(--muted)">+ ${bulkUrls.length - 8} mas</div>` : "");
+    preview.style.display = bulkUrls.length ? "block" : "none";
+  };
+  reader.readAsText(inp.files[0]);
+}
+
+const bulkZoneEl = document.getElementById("bulkZone");
+bulkZoneEl.addEventListener("dragover", e => { e.preventDefault(); bulkZoneEl.classList.add("drag"); });
+bulkZoneEl.addEventListener("dragleave", () => bulkZoneEl.classList.remove("drag"));
+bulkZoneEl.addEventListener("drop", e => {
+  e.preventDefault(); bulkZoneEl.classList.remove("drag");
+  const f = e.dataTransfer.files[0];
+  if (f) { document.getElementById("bulkFile").files = e.dataTransfer.files; onBulkFile({ files: [f] }); }
+});
+
+// ── Bulk source toggle ──────────────────────────────────────────────────────
+let _bulkSource = "txt"; // "txt" | "curated"
+
+function setBulkSource(src, el) {
+  _bulkSource = src;
+  document.querySelectorAll("#bulkSourceTabs .tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("bulkSrcTxt").style.display     = src === "txt"     ? "" : "none";
+  document.getElementById("bulkSrcCurated").style.display = src === "curated" ? "" : "none";
+}
+
+async function fillBulkCuratedSelect() {
+  const sel = document.getElementById("bulkCuratedSel");
+  try {
+    const lists = await apiReq("GET", "/curated");
+    sel.innerHTML = `<option value="">Selecciona una lista…</option>` +
+      lists.map(l => `<option value="${l.id}">${l.name} (${l.kept} URLs)</option>`).join("");
+    sel.onchange = () => {
+      const l = lists.find(x => x.id == sel.value);
+      document.getElementById("bulkCuratedInfo").textContent =
+        l ? `${l.kept} URLs activas · ${l.discarded} descartadas` : "";
+    };
+  } catch { sel.innerHTML = `<option value="">Error al cargar listas</option>`; }
+}
+
+async function submitBulk() {
+  const accId = document.getElementById("bulkAcc").value;
+  const btn   = document.getElementById("bulkBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spin" style="width:14px;height:14px;border-width:2px"></div> Creando…`;
+
+  try {
+    let d;
+    if (_bulkSource === "curated") {
+      const listId = document.getElementById("bulkCuratedSel").value;
+      if (!listId) throw new Error("Selecciona una lista curada");
+      const url = `/bulk-jobs/from-curated?list_id=${listId}${accId ? `&account_id=${accId}` : ""}`;
+      d = await apiReq("POST", url);
+    } else {
+      if (!bulkUrls.length) throw new Error("Selecciona un archivo .txt primero");
+      const blob = new Blob([bulkUrls.join("\n")], { type: "text/plain" });
+      const fd   = new FormData();
+      fd.append("file", blob, "urls.txt");
+      if (accId) fd.append("account_id", accId);
+      const resp = await fetch("/bulk-jobs", { method:"POST", headers:{"X-Client-Secret":Sec.hdr()}, body:fd });
+      const j = await resp.json();
+      d = j.enc ? await Sec.dec(j.enc) : j;
+      if (!resp.ok) throw new Error(d?.detail || "Error");
+      bulkUrls = [];
+      document.getElementById("bulkZoneTitle").textContent = "Arrastra tu archivo .txt aqui";
+      document.getElementById("bulkPreview").style.display = "none";
+    }
+    toast(`Cola #${d.id} creada: ${d.total} videos (~${d.estimated_minutes} min)`);
+    loadBulkJobs(); startBulkPoll();
+  } catch(e) { toast(e.message, "err"); }
+  finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Crear Cola de Subida`;
+  }
+}
+
+async function loadBulkJobs() {
+  const el = document.getElementById("bulkJobs");
+  try {
+    const jobs = await apiReq("GET", "/bulk-jobs");
+    if (!jobs.length) {
+      el.innerHTML = `<div class="empty"><div class="ei">📋</div><h3>Sin colas</h3><p>Sube un .txt con URLs para empezar</p></div>`;
+      stopBulkPoll(); return;
+    }
+    el.innerHTML = jobs.map(renderJobCard).join("");
+    const hasActive = jobs.some(j => j.status === "pending" || j.status === "running");
+    hasActive ? startBulkPoll() : stopBulkPoll();
+  } catch(e) { el.innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`; }
+}
+
+function renderJobCard(j) {
+  const pct  = j.total ? Math.round(((j.done + j.failed) / j.total) * 100) : 0;
+  const dt   = new Date(j.created_at).toLocaleString("es");
+  const clr  = { pending:"var(--muted)", running:"var(--purpleL)", completed:"var(--green)", cancelled:"var(--muted)" };
+  const lbl  = { pending:"Pendiente", running:"En proceso", completed:"Completado", cancelled:"Cancelado" };
+  const canC = j.status === "pending" || j.status === "running";
+  return `<div class="bjob">
+    <div class="bjob-head">
+      <div class="bjob-id">Cola #${j.id}</div>
+      <span style="font-size:12px;color:${clr[j.status]};font-weight:600">${lbl[j.status]||j.status}</span>
+      <span style="font-size:11px;color:var(--muted)">${dt}</span>
+      <span style="font-size:11px;color:var(--muted)">${j.account_email||"cuenta activa"}</span>
+      ${canC ? `<button class="btn btn-d sm" onclick="cancelJob(${j.id})">Cancelar</button>` : ""}
+      <button class="btn btn-s sm" onclick="loadJobDetail(${j.id})">Detalles</button>
+    </div>
+    <div class="bjob-stats">
+      <span>Total: <b style="color:var(--text)">${j.total}</b></span>
+      <span style="color:var(--green)">OK: ${j.done}</span>
+      <span style="color:var(--red)">Err: ${j.failed}</span>
+      <span>${pct}%</span>
+    </div>
+    <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    <div id="detail-${j.id}"></div>
+  </div>`;
+}
+
+async function loadJobDetail(jobId) {
+  const el = document.getElementById(`detail-${jobId}`);
+  el.innerHTML = `<div style="margin-top:10px"><div class="spin"></div></div>`;
+  try {
+    const j = await apiReq("GET", `/bulk-jobs/${jobId}`);
+    if (!j.items?.length) { el.innerHTML = ""; return; }
+    const stMap = { pending:"Pendiente", downloading:"Descargando", uploading:"Subiendo", done:"Listo", failed:"Error", cancelled:"Cancelado" };
+    const rows = j.items.map(it => {
+      const vidUrl = it.videy_url ? `<a href="${it.videy_url}" target="_blank">${it.slug}</a>` : "-";
+      const err    = it.error ? `<span title="${it.error}" style="cursor:help;color:var(--red)">!</span>` : "";
+      return `<tr>
+        <td class="url-cell" title="${it.source_url}">${it.source_url}</td>
+        <td class="st-${it.status}">${stMap[it.status]||it.status} ${err}</td>
+        <td>${vidUrl}</td>
+      </tr>`;
+    }).join("");
+    el.innerHTML = `<details style="margin-top:10px"><summary>Ver ${j.items.length} items</summary>
+      <table class="items-table" style="margin-top:8px">
+        <thead><tr><th>URL Origen</th><th>Estado</th><th>Video en Videy</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></details>`;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);font-size:12px;margin-top:8px">${e.message}</p>`; }
+}
+
+async function cancelJob(jobId) {
+  if (!confirm(`Cancelar cola #${jobId}?`)) return;
+  try { await apiReq("DELETE", `/bulk-jobs/${jobId}/cancel`); toast(`Cola #${jobId} cancelada`); loadBulkJobs(); }
+  catch(e) { toast(e.message, "err"); }
+}
+
+function startBulkPoll() {
+  if (bulkPollTimer) return;
+  bulkPollTimer = setInterval(() => {
+    if (document.getElementById("s-bulk").classList.contains("active")) loadBulkJobs();
+  }, 6000);
+}
+function stopBulkPoll() { if (bulkPollTimer) { clearInterval(bulkPollTimer); bulkPollTimer = null; } }
+
+async function apiReq(method, path, body = null) {
+  const headers = { "X-Client-Secret": Sec.hdr() };
+  let rb;
+  if (body instanceof FormData) { rb = body; }
+  else if (body !== null) { headers["Content-Type"] = "application/json"; rb = JSON.stringify({ enc: await Sec.enc(body) }); }
+  const res = await fetch(path, { method, headers, body: rb });
+  if (res.status === 204) return null;
+  const j = await res.json();
+  const d = j.enc ? await Sec.dec(j.enc) : j;
+  if (!res.ok) throw new Error(d?.detail || JSON.stringify(d));
+  return d;
+}
+
+// ════════════════════════════════════════════════════
+// Close overlay on backdrop click
+document.querySelectorAll(".overlay").forEach(o =>
+  o.addEventListener("click", e => {
+    if (e.target !== o) return;
+    if (o.id === "mVideo")      closeVM();
+    else if (o.id === "mCurPreview") closeCurPreview();
+    else closeM("");
+  })
+);
+
+// ════════════════════════════════════════════════════
+// CURATOR
+// ════════════════════════════════════════════════════
+let _curLists       = [];   // summary list
+let _curList        = null; // current full list { id, name, items:[] }
+let _curFilter      = "all";
+let _curPage        = 0;
+const _CUR_PAGE_SZ  = 150;
+
+// ── Upload zone wiring ───────────────────────────────
+document.getElementById("curatorZone").addEventListener("dragover", e => {
+  e.preventDefault(); document.getElementById("curatorZone").classList.add("drag");
+});
+document.getElementById("curatorZone").addEventListener("dragleave", () =>
+  document.getElementById("curatorZone").classList.remove("drag"));
+document.getElementById("curatorZone").addEventListener("drop", e => {
+  e.preventDefault(); document.getElementById("curatorZone").classList.remove("drag");
+  const f = e.dataTransfer.files[0];
+  if (f) { document.getElementById("curatorFile").files = e.dataTransfer.files; _setCuratorFile(f); }
+});
+document.getElementById("curatorFile").addEventListener("change", e => {
+  if (e.target.files[0]) _setCuratorFile(e.target.files[0]);
+});
+function _setCuratorFile(f) {
+  document.getElementById("curatorZoneTitle").textContent = f.name;
+  if (!document.getElementById("curatorName").value)
+    document.getElementById("curatorName").value = f.name.replace(/\.txt$/i,"");
+}
+
+function toggleCuratorUpload() {
+  const f = document.getElementById("curatorUploadForm");
+  f.style.display = f.style.display === "none" ? "" : "none";
+}
+
+async function uploadCuratorList() {
+  const fileInp = document.getElementById("curatorFile");
+  if (!fileInp.files[0]) { toast("Selecciona un archivo .txt", "err"); return; }
+  const name = document.getElementById("curatorName").value.trim() || "Sin nombre";
+  const fd = new FormData();
+  fd.append("file", fileInp.files[0]);
+  fd.append("name", name);
+  const btn = document.getElementById("curatorUploadBtn");
+  btn.disabled = true; btn.textContent = "Importando…";
+  try {
+    const d = await apiReq("POST", "/curated", fd);
+    toast(`Lista "${d.name}" creada: ${d.total} URLs`);
+    document.getElementById("curatorUploadForm").style.display = "none";
+    document.getElementById("curatorName").value = "";
+    document.getElementById("curatorZoneTitle").textContent = "Arrastra el .txt aquí";
+    fileInp.value = "";
+    await loadCuratorLists();
+    openCuratorList(d.id); // go directly to the new list
+  } catch(e) { toast(e.message, "err"); }
+  finally { btn.disabled = false; btn.textContent = "Importar"; }
+}
+
+// ── Lists view ───────────────────────────────────────
+async function loadCuratorLists() {
+  const el = document.getElementById("curatorLists");
+  document.getElementById("curatorDetail").style.display = "none";
+  el.style.display = "";
+  try {
+    _curLists = await apiReq("GET", "/curated");
+    if (!_curLists.length) {
+      el.innerHTML = `<div class="empty"><div class="ei">📋</div><h3>Sin listas</h3><p>Importa un archivo .txt para empezar</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="clist-grid">${_curLists.map(_renderListCard).join("")}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`;
+  }
+}
+
+function _renderListCard(l) {
+  const dt = new Date(l.created_at).toLocaleDateString("es",{year:"numeric",month:"short",day:"numeric"});
+  return `<div class="clist-card" onclick="openCuratorList(${l.id})">
+    <div class="clist-name" title="${l.name}">${l.name}</div>
+    <div class="clist-meta">
+      <span title="Total"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> ${l.total} URLs</span>
+      <span style="color:var(--green)">✓ ${l.kept}</span>
+      <span style="color:var(--red)">✗ ${l.discarded}</span>
+      <span>${dt}</span>
+    </div>
+    <div class="clist-btns" onclick="event.stopPropagation()">
+      <button class="btn btn-p sm" style="flex:1;justify-content:center" onclick="openCuratorList(${l.id})">Revisar</button>
+      <button class="btn btn-d sm" onclick="deleteCuratorListById(${l.id},'${l.name.replace(/'/g,"\\'")}')">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>`;
+}
+
+async function deleteCuratorListById(id, name) {
+  if (!confirm(`¿Eliminar la lista "${name}"?`)) return;
+  try {
+    await apiReq("DELETE", `/curated/${id}`);
+    toast("Lista eliminada");
+    loadCuratorLists();
+  } catch(e) { toast(e.message, "err"); }
+}
+
+// ── Detail view ──────────────────────────────────────
+async function openCuratorList(id) {
+  document.getElementById("curatorLists").style.display = "none";
+  document.getElementById("curatorDetail").style.display = "";
+  document.getElementById("curItems").innerHTML = `<div class="empty"><div class="spin"></div></div>`;
+  try {
+    _curList = await apiReq("GET", `/curated/${id}`);
+    _curFilter = "all";
+    _curPage = 0;
+    document.getElementById("curDetailName").textContent = _curList.name;
+    document.querySelectorAll(".curator-tabs .tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.cf === "all");
+    });
+    document.getElementById("curSearch").value = "";
+    _updateCuratorStats();
+    renderCuratorItems();
+  } catch(e) {
+    document.getElementById("curItems").innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`;
+  }
+}
+
+function closeCuratorDetail() {
+  _curList = null;
+  document.getElementById("curatorDetail").style.display = "none";
+  loadCuratorLists();
+}
+
+function _updateCuratorStats() {
+  if (!_curList) return;
+  const kept = _curList.items.filter(i => i.is_kept).length;
+  const disc = _curList.items.length - kept;
+  document.getElementById("curDetailStats").textContent =
+    `${_curList.items.length} total · ${kept} conservar · ${disc} descartados`;
+}
+
+function setCuratorFilter(f, el) {
+  _curFilter = f;
+  _curPage = 0;
+  document.querySelectorAll(".curator-tabs .tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  renderCuratorItems();
+}
+
+function _getFilteredItems() {
+  if (!_curList) return [];
+  const q = (document.getElementById("curSearch")?.value || "").toLowerCase();
+  return _curList.items.filter(item => {
+    if (_curFilter === "kept"    && !item.is_kept) return false;
+    if (_curFilter === "discard" &&  item.is_kept) return false;
+    if (q && !item.url.toLowerCase().includes(q))  return false;
+    return true;
+  });
+}
+
+function _curThumbSrc(url) {
+  // Try to extract Videy slug from CDN URL for thumbnail
+  const m = url.match(/cdn\.videy\.co\/([^/?#]+)\.mp4/i);
+  return m ? `/static/thumbs/${m[1]}.jpg` : "";
+}
+
+function renderCuratorItems() {
+  const container = document.getElementById("curItems");
+  const all = _getFilteredItems();
+  const slice = all.slice(0, (_curPage + 1) * _CUR_PAGE_SZ);
+
+  if (!all.length) {
+    container.innerHTML = `<div class="empty" style="padding:30px"><p>Sin resultados</p></div>`;
+    document.getElementById("curLoadMore").style.display = "none";
+    document.getElementById("curItemsInfo").textContent = "Sin resultados";
+    return;
+  }
+
+  const cards = slice.map((item, sliceIdx) => {
+    const disc    = !item.is_kept;
+    const thumb   = _curThumbSrc(item.url);
+    const safeUrl = item.url.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const thumbHtml = thumb
+      ? `<img src="${thumb}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+      : "";
+    const phStyle = thumb ? "display:none" : "";
+    return `<div class="cur-card${disc ? " discarded" : ""}" data-iid="${item.id}" onclick="openCurPreview(${item.id})">
+      <div class="cur-thumb">
+        ${thumbHtml}
+        <div class="cur-thumb-ph" style="${phStyle}">
+          <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+        </div>
+        <div class="cur-thumb-overlay">
+          <div class="cur-play-btn">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="color:#0d0d1a;margin-left:3px"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        ${disc ? '<div class="cur-disc-badge">✗ Descartado</div>' : ""}
+      </div>
+      <div class="cur-card-body">
+        <div class="cur-card-url" title="${safeUrl}">${item.url}</div>
+        <div class="cur-card-btns">
+          <button class="btn ${disc ? "btn-g" : "btn-d"} sm" style="flex:1;justify-content:center"
+                  onclick="event.stopPropagation();toggleCuratorItem(${item.id},${disc})">
+            ${disc ? "Restaurar" : "Descartar"}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  container.innerHTML = `<div class="cur-grid">${cards}</div>`;
+
+  const hasMore = all.length > slice.length;
+  document.getElementById("curLoadMore").style.display = hasMore ? "" : "none";
+  document.getElementById("curItemsInfo").textContent =
+    `Mostrando ${slice.length} de ${all.length}`;
+}
+
+function loadMoreCurator() {
+  _curPage++;
+  renderCuratorItems();
+  // Keep scroll position
+}
+
+async function toggleCuratorItem(itemId, makeKept) {
+  if (!_curList) return;
+  try {
+    await apiReq("PATCH", `/curated/${_curList.id}/items/${itemId}?is_kept=${makeKept}`);
+    const item = _curList.items.find(i => i.id === itemId);
+    if (item) item.is_kept = makeKept;
+    _updateCuratorStats();
+    // Update just this row for snappiness
+    const row = document.querySelector(`.curl[data-iid="${itemId}"]`);
+    if (row) {
+      row.classList.toggle("discarded", !makeKept);
+      const urlEl = row.querySelector(".curl-url");
+      if (urlEl) urlEl.classList.toggle("disc", !makeKept);
+      const btn = row.querySelector("button");
+      if (btn) {
+        btn.className = `btn ${makeKept ? "btn-d" : "btn-g"} sm`;
+        btn.style.cssText = "flex-shrink:0;min-width:80px";
+        btn.textContent = makeKept ? "Descartar" : "Restaurar";
+        btn.setAttribute("onclick", `toggleCuratorItem(${itemId},${!makeKept})`);
+      }
+    }
+  } catch(e) { toast(e.message, "err"); }
+}
+
+async function deleteCuratorListCurrent() {
+  if (!_curList) return;
+  await deleteCuratorListById(_curList.id, _curList.name);
+}
+
+async function exportCuratedList() {
+  if (!_curList) return;
+  try {
+    const res = await fetch(`/curated/${_curList.id}/export`, {
+      headers: { "X-Client-Secret": Sec.hdr() }
+    });
+    const text = await res.text();
+    const blob = new Blob([text], { type: "text/plain" });
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement("a"), { href: url, download: `${_curList.name}.txt` });
+    a.click(); URL.revokeObjectURL(url);
+    toast("TXT exportado");
+  } catch(e) { toast(e.message, "err"); }
+}
+
+// ── Curator preview modal ────────────────────────────────────────────────────
+let _curPreviewItems = [];
+let _curPreviewIdx   = 0;
+
+function openCurPreview(itemId) {
+  _curPreviewItems = _getFilteredItems();
+  _curPreviewIdx   = _curPreviewItems.findIndex(i => i.id === itemId);
+  if (_curPreviewIdx < 0) _curPreviewIdx = 0;
+  _renderCurPreview();
+  document.getElementById("mCurPreview").classList.add("open");
+}
+
+function _renderCurPreview() {
+  const item = _curPreviewItems[_curPreviewIdx];
+  if (!item) return;
+  const vid = document.getElementById("curPreviewVid");
+  vid.pause();
+  vid.src = item.url;
+  vid.load();
+  document.getElementById("curPreviewUrl").textContent  = item.url;
+  document.getElementById("curPreviewOpen").href        = item.url;
+  document.getElementById("curPreviewPos").textContent  =
+    `${_curPreviewIdx + 1} / ${_curPreviewItems.length}`;
+  const btn = document.getElementById("curPreviewToggle");
+  if (item.is_kept) {
+    btn.className = "btn btn-d";
+    btn.style.cssText = "width:100%;justify-content:center;font-size:14px";
+    btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Descartar`;
+  } else {
+    btn.className = "btn btn-g";
+    btn.style.cssText = "width:100%;justify-content:center;font-size:14px";
+    btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg> Restaurar`;
+  }
+}
+
+function closeCurPreview() {
+  const vid = document.getElementById("curPreviewVid");
+  vid.pause(); vid.src = "";
+  document.getElementById("mCurPreview").classList.remove("open");
+}
+
+function curNavPrev() {
+  if (_curPreviewIdx > 0) { _curPreviewIdx--; _renderCurPreview(); }
+}
+function curNavNext() {
+  if (_curPreviewIdx < _curPreviewItems.length - 1) { _curPreviewIdx++; _renderCurPreview(); }
+}
+
+async function toggleCurrentItemInPreview() {
+  const item = _curPreviewItems[_curPreviewIdx];
+  if (!item) return;
+  const wasKept = item.is_kept;
+  item.is_kept = !wasKept;
+  await toggleCuratorItem(item.id, !wasKept);
+  // Si se descartó, avanzar al siguiente automáticamente
+  if (wasKept && _curPreviewIdx < _curPreviewItems.length - 1) {
+    _curPreviewIdx++;
+  }
+  _renderCurPreview();
+}
+
+// Keyboard navigation for curator preview
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("mCurPreview").classList.contains("open")) return;
+  if (e.key === "ArrowLeft")  { e.preventDefault(); curNavPrev(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); curNavNext(); }
+  if (e.key === "Escape")     { closeCurPreview(); }
+  if (e.key.toLowerCase() === "d") { toggleCurrentItemInPreview(); }
+});
+
+async function sendCuratedToMassive() {
+  if (!_curList) return;
+  const accId = "";
+  try {
+    const d = await apiReq("POST", `/bulk-jobs/from-curated?list_id=${_curList.id}`);
+    toast(`Cola #${d.id} creada: ${d.total} URLs de "${_curList.name}"`);
+    // Navigate to bulk section
+    const bulkNav = document.querySelector("[data-sec='bulk']");
+    goto("bulk", bulkNav);
+  } catch(e) { toast(e.message, "err"); }
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+(async () => {
+  try {
+    await Sec.init();
+    await loadDash(true); // true = auto-sync al arrancar
+  } catch(e) {
+    console.error(e);
+    toast("Error al iniciar: " + e.message, "err");
+  }
+})();
+</script>
+</body>
+</html>

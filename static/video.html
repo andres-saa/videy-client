@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>videyz</title>
+  <meta name="description" content="Ver video en videyz" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── LOADING SPINNER ── */
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 50;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(255,255,255,.15);
+      border-top-color: rgba(255,255,255,.7);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FULL-SCREEN COVER + PLAY ── */
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #000;
+    }
+
+    #cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform .4s ease, filter .3s ease;
+      filter: brightness(.88);
+    }
+    #stage:hover #cover-img { transform: scale(1.02); filter: brightness(.75); }
+
+    /* Play button */
+    .play-btn {
+      position: relative;
+      z-index: 10;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,.6);
+      transition: transform .2s, background .15s;
+      pointer-events: none;
+    }
+    #stage:hover .play-btn { transform: scale(1.12); background: #fff; }
+    .play-btn svg { color: #0a0a14; margin-left: 7px; }
+
+    /* ── VIDEO PLAYER ── */
+    #player {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #video-el {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      outline: none;
+    }
+
+    /* ── NOT FOUND ── */
+    #not-found {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 40px;
+      background: #0a0a14;
+      color: rgba(255,255,255,.5);
+    }
+    #not-found h2 { font-size: 22px; font-weight: 700; color: #fff; }
+    #not-found p  { font-size: 14px; }
+    #not-found a  { color: #a78bfa; font-size: 13px; text-decoration: none; }
+    #not-found a:hover { text-decoration: underline; }
+
+    /* ── WATERMARK ── */
+    #watermark {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      z-index: 20;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      color: rgba(255,255,255,.45);
+      text-decoration: none;
+      transition: color .15s;
+      pointer-events: auto;
+    }
+    #watermark:hover { color: rgba(255,255,255,.85); }
+
+    /* ── ERROR TOAST ── */
+    #err {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: rgba(239,68,68,.9);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 100;
+      transition: transform .3s;
+      white-space: nowrap;
+    }
+    #err.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="loading"><div class="spinner"></div></div>
+
+  <!-- Not found -->
+  <div id="not-found">
+    <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+    </svg>
+    <h2>Video no encontrado</h2>
+    <p>Este enlace no corresponde a ningún video registrado.</p>
+    <a href="/galeria">← Ver galería</a>
+  </div>
+
+  <!-- Cover + play button -->
+  <div id="stage">
+    <img id="cover-img" alt="portada del video" />
+    <div class="play-btn">
+      <svg width="34" height="34" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Video player (oculto hasta que el usuario haga click) -->
+  <div id="player">
+    <video id="video-el" controls autoplay playsinline></video>
+  </div>
+
+  <!-- Watermark -->
+  <a id="watermark" href="/">videyz</a>
+
+  <!-- Error toast -->
+  <div id="err"></div>
+
+  <script>
+    (async () => {
+      const pathname = location.pathname;
+
+      // Extraer slug según formato de URL:
+      //   /v/{slug}              → slug directo
+      //   /{combined_slug}.mp4   → los primeros 3 chars son photo_id, el resto el slug
+      let slug = null;
+      let photoId = null;
+
+      if (pathname.startsWith('/v/')) {
+        const parts = pathname.split('/').filter(Boolean);
+        slug = parts[1] || null;
+      } else if (pathname.endsWith('.mp4')) {
+        const filename = pathname.split('/').pop().replace(/\.mp4$/i, '');
+        if (filename.length > 3) {
+          photoId = filename.slice(0, 3);
+          slug = filename.slice(3);
+        }
+      }
+
+      if (!slug) { showNotFound(); return; }
+
+      // Solicitudes paralelas: info del video + portadas
+      let videoInfo = null;
+      let covers = [];
+
+      try {
+        const [videoRes, coversRes] = await Promise.all([
+          fetch(`/video-info/${encodeURIComponent(slug)}`),
+          fetch(`/covers?video_slug=${encodeURIComponent(slug)}`),
+        ]);
+
+        if (!videoRes.ok) { showNotFound(); return; }
+        videoInfo = await videoRes.json();
+        if (coversRes.ok) covers = await coversRes.json();
+      } catch {
+        showNotFound(); return;
+      }
+
+      document.title = videoInfo.name ? `${videoInfo.name} — videyz` : 'videyz';
+
+      // Elegir portada: por photo_id si viene en la URL, si no la primera
+      const cover = Array.isArray(covers) && covers.length > 0
+        ? (photoId ? (covers.find(c => c.photo_id === photoId) || covers[0]) : covers[0])
+        : null;
+
+      const stage = document.getElementById('stage');
+      const coverImg = document.getElementById('cover-img');
+
+      if (cover) {
+        coverImg.src = cover.image_url;
+        coverImg.onload = () => {
+          hide('loading');
+          stage.style.display = 'flex';
+        };
+        coverImg.onerror = () => {
+          // Sin portada: ir directo al player
+          hide('loading');
+          playVideo(videoInfo.url);
+        };
+      } else {
+        // No hay portada: ir directo al player sin pantalla de portada
+        hide('loading');
+        playVideo(videoInfo.url);
+      }
+
+      // Click en la portada → reproducir video
+      stage.addEventListener('click', () => {
+        hide('stage');
+        playVideo(videoInfo.url);
+      });
+    })();
+
+    function playVideo(url) {
+      const player = document.getElementById('player');
+      const videoEl = document.getElementById('video-el');
+      videoEl.src = url;
+      player.style.display = 'flex';
+      videoEl.play().catch(() => {
+        // Autoplay bloqueado por el navegador: el usuario puede dar play manualmente
+      });
+      videoEl.addEventListener('error', () => showError('Error al cargar el video.'), { once: true });
+    }
+
+    function hide(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function showNotFound() {
+      hide('loading');
+      document.getElementById('not-found').style.display = 'flex';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('err');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 4000);
+    }
+  </script>
+</body>
+</html>

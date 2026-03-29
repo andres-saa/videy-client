@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería — videyz</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0b0b14;
+  --surface: #13131f;
+  --surface2: #1c1c2e;
+  --border: #2a2a40;
+  --accent: #7c3aed;
+  --accent2: #a78bfa;
+  --text: #e8e8f0;
+  --muted: #6b6b8a;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --radius: 14px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 60px;
+  background: rgba(11,11,20,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo span { color: var(--accent2); }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all .15s;
+  text-decoration: none;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: #6d28d9; }
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.btn-danger:hover { background: #dc2626; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+.icon { width: 16px; height: 16px; vertical-align: middle; }
+
+/* ── MAIN ── */
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.page-header {
+  margin-bottom: 36px;
+}
+.page-header h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.page-header p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ── UPLOAD PANEL ── */
+#upload-panel {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 36px;
+}
+#upload-panel.show { display: block; }
+#upload-panel h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  color: var(--accent2);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+.field input[type="text"],
+.field input[type="file"] {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+.field input[type="text"]:focus { border-color: var(--accent); }
+.field input[type="file"] { cursor: pointer; }
+
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  background: var(--surface2);
+  grid-column: 1 / -1;
+  position: relative;
+}
+.drop-zone.dragover { border-color: var(--accent); background: rgba(124,58,237,.08); }
+.drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.drop-zone svg { margin-bottom: 8px; opacity: .5; }
+.drop-zone p { font-size: 13px; color: var(--muted); }
+.drop-zone p strong { color: var(--text); }
+.drop-preview {
+  max-height: 120px;
+  border-radius: 8px;
+  margin-top: 10px;
+  object-fit: cover;
+  display: none;
+}
+
+.slug-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.slug-hint span { color: var(--accent2); font-weight: 600; }
+
+.form-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+#upload-status { font-size: 13px; color: var(--muted); }
+
+/* ── SECRET MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 360px;
+  max-width: 95vw;
+}
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.modal input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+  margin-bottom: 14px;
+  transition: border-color .15s;
+}
+.modal input:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-err { color: var(--danger); font-size: 12px; margin-bottom: 10px; display: none; }
+
+/* ── GRID ── */
+.grid-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.grid-header h2 { font-size: 16px; font-weight: 700; color: var(--muted); }
+.count-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+  cursor: pointer;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 32px rgba(124,58,237,.25);
+}
+
+.card-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s;
+}
+.card:hover .card-thumb img { transform: scale(1.04); }
+
+.play-btn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.35);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.card:hover .play-btn { opacity: 1; }
+.play-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  transition: transform .15s;
+}
+.card:hover .play-circle { transform: scale(1.08); }
+.play-circle svg { color: #0b0b14; margin-left: 3px; }
+
+.card-body {
+  padding: 12px 14px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.pill {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: monospace;
+  font-size: 11px;
+}
+.pill.accent { border-color: var(--accent); color: var(--accent2); }
+
+.card-admin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+}
+.card.admin-mode .card-admin { display: flex; gap: 5px; }
+
+/* ── EMPTY ── */
+.empty {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--muted);
+}
+.empty svg { margin-bottom: 16px; opacity: .3; }
+.empty h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+.empty p { font-size: 14px; }
+
+/* ── LOADING ── */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-card { aspect-ratio: 16/9; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.ok  { border-color: var(--success); color: var(--success); }
+#toast.err { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a href="/" class="logo">video<span>yz</span></a>
+  <div class="header-right">
+    <span id="admin-badge" style="display:none;font-size:12px;color:var(--accent2);font-weight:600;">● Admin</span>
+    <button class="btn btn-ghost btn-sm" id="btn-admin-toggle" title="Modo administrador">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Admin
+    </button>
+  </div>
+</header>
+
+<!-- ── SECRET MODAL ── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Acceso administrador</h3>
+    <p>Ingresa la clave para subir y gestionar portadas.</p>
+    <input type="password" id="secret-input" placeholder="Clave secreta" autocomplete="off">
+    <div class="modal-err" id="modal-err">Clave incorrecta.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-modal-cancel">Cancelar</button>
+      <button class="btn btn-accent btn-sm" id="btn-modal-ok">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main>
+  <div class="page-header">
+    <h1>Galería de videos</h1>
+    <p>Haz clic en cualquier video para verlo en Videy.</p>
+  </div>
+
+  <!-- Upload panel (admin only) -->
+  <div id="upload-panel">
+    <h2>
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle;margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      Subir portada
+    </h2>
+    <div class="form-grid">
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <p id="drop-text"><strong>Arrastra una imagen</strong> o haz clic para seleccionar</p>
+        <img id="drop-preview" class="drop-preview" alt="preview">
+      </div>
+
+      <!-- Slug field -->
+      <div class="field">
+        <label>Slug combinado</label>
+        <input type="text" id="slug-input" placeholder="ej: 001OkbtMk2a1" maxlength="60" autocomplete="off">
+        <div class="slug-hint" id="slug-hint">
+          Los primeros <span>3 chars</span> son el ID de foto, el resto el slug de Videy.
+        </div>
+      </div>
+
+      <!-- Title field -->
+      <div class="field">
+        <label>Título <span style="color:var(--muted);font-weight:400;">(opcional)</span></label>
+        <input type="text" id="title-input" placeholder="ej: Mi video genial" maxlength="200" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="form-actions" style="margin-top:16px;">
+      <button class="btn btn-accent" id="btn-upload">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        Subir portada
+      </button>
+      <span id="upload-status"></span>
+    </div>
+  </div>
+
+  <!-- Grid header -->
+  <div class="grid-header">
+    <h2>Portadas</h2>
+    <span class="count-badge" id="count-badge">0 videos</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid" id="grid">
+    <!-- skeletons while loading -->
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+  </div>
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+// SEC — auth helper (mismo que admin panel)
+// ════════════════════════════════════════════════════
+const Sec = (() => {
+  const SALT = "videy-cliente-v1-salt";
+  const te   = s => new TextEncoder().encode(s);
+  let hash = null, key = null;
+
+  async function init(raw) {
+    const hBuf = await crypto.subtle.digest("SHA-256", te(raw));
+    hash = [...new Uint8Array(hBuf)].map(b => b.toString(16).padStart(2,"0")).join("");
+    const km = await crypto.subtle.importKey("raw", te(raw), "PBKDF2", false, ["deriveKey"]);
+    key = await crypto.subtle.deriveKey(
+      { name:"PBKDF2", salt:te(SALT), iterations:100000, hash:"SHA-256" },
+      km, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]
+    );
+  }
+
+  async function dec(token) {
+    const raw2 = Uint8Array.from(atob(token), c => c.charCodeAt(0));
+    const pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv:raw2.slice(0,12) }, key, raw2.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  return {
+    init,
+    dec,
+    hdr: () => hash,
+    ready: () => hash !== null,
+  };
+})();
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let adminMode = false;
+let covers    = [];
+
+// ════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type = "ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = "", 3000);
+}
+
+// ════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════
+function renderGrid() {
+  const grid = document.getElementById("grid");
+  document.getElementById("count-badge").textContent =
+    covers.length === 1 ? "1 video" : `${covers.length} videos`;
+
+  if (covers.length === 0) {
+    grid.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <h3>Sin portadas</h3>
+        <p>Aún no se han subido imágenes de portada.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = covers.map(c => `
+    <div class="card${adminMode ? " admin-mode" : ""}" data-slug="${c.combined_slug}" data-url="${c.videy_url}">
+      <div class="card-thumb">
+        <img src="${c.image_url}" alt="${c.title || c.combined_slug}" loading="lazy"
+          onerror="this.parentElement.style.background='#1c1c2e';this.style.display='none'">
+        <div class="play-btn">
+          <div class="play-circle">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${c.title || c.video_slug}</div>
+        <div class="card-meta">
+          <span class="pill accent">#${c.photo_id}</span>
+          <span class="pill">${c.video_slug}</span>
+        </div>
+      </div>
+      <div class="card-admin">
+        <button class="btn btn-danger" onclick="deleteCover(event,'${c.combined_slug}')">
+          <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  `).join("");
+
+  // Click → open Videy in new tab
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", e => {
+      if (e.target.closest(".card-admin")) return;
+      window.open(card.dataset.url, "_blank", "noopener");
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════
+// FETCH COVERS (public endpoint — no auth needed)
+// ════════════════════════════════════════════════════
+async function loadCovers() {
+  try {
+    const res  = await fetch("/covers");
+    const data = await res.json();
+    // The GET /covers is public, so response is NOT encrypted
+    covers = Array.isArray(data) ? data : [];
+    renderGrid();
+  } catch (e) {
+    document.getElementById("grid").innerHTML =
+      `<p style="color:var(--muted);grid-column:1/-1">Error al cargar portadas: ${e.message}</p>`;
+  }
+}
+
+// ════════════════════════════════════════════════════
+// DELETE
+// ════════════════════════════════════════════════════
+async function deleteCover(e, combinedSlug) {
+  e.stopPropagation();
+  if (!confirm(`¿Eliminar portada "${combinedSlug}"?`)) return;
+  try {
+    const res = await fetch(`/covers/${encodeURIComponent(combinedSlug)}`, {
+      method: "DELETE",
+      headers: { "X-Client-Secret": Sec.hdr() },
+    });
+    if (res.status === 204 || res.ok) {
+      covers = covers.filter(c => c.combined_slug !== combinedSlug);
+      renderGrid();
+      toast("Portada eliminada.");
+    } else {
+      const j = await res.json();
+      const d = j.enc ? await Sec.dec(j.enc) : j;
+      toast(d?.detail || "Error al eliminar.", "err");
+    }
+  } catch (err) {
+    toast("Error de red.", "err");
+  }
+}
+
+// ════════════════════════════════════════════════════
+// UPLOAD
+// ════════════════════════════════════════════════════
+let selectedFile = null;
+
+document.getElementById("drop-zone").addEventListener("dragover", e => {
+  e.preventDefault();
+  document.getElementById("drop-zone").classList.add("dragover");
+});
+document.getElementById("drop-zone").addEventListener("dragleave", () => {
+  document.getElementById("drop-zone").classList.remove("dragover");
+});
+document.getElementById("drop-zone").addEventListener("drop", e => {
+  e.preventDefault();
+  document.getElementById("drop-zone").classList.remove("dragover");
+  const file = e.dataTransfer.files[0];
+  if (file) setFile(file);
+});
+document.getElementById("img-file").addEventListener("change", e => {
+  if (e.target.files[0]) setFile(e.target.files[0]);
+});
+
+function setFile(file) {
+  selectedFile = file;
+  const preview = document.getElementById("drop-preview");
+  const text    = document.getElementById("drop-text");
+  const url = URL.createObjectURL(file);
+  preview.src = url;
+  preview.style.display = "block";
+  text.textContent = file.name;
+}
+
+// Slug hint update
+document.getElementById("slug-input").addEventListener("input", function() {
+  const v = this.value.trim();
+  const hint = document.getElementById("slug-hint");
+  if (v.length > 3) {
+    hint.innerHTML = `ID de foto: <span>${v.slice(0,3)}</span> &nbsp;·&nbsp; Slug de Videy: <span>${v.slice(3)}</span>`;
+  } else {
+    hint.innerHTML = `Los primeros <span>3 chars</span> son el ID de foto, el resto el slug de Videy.`;
+  }
+});
+
+document.getElementById("btn-upload").addEventListener("click", async () => {
+  if (!selectedFile) { toast("Selecciona una imagen.", "err"); return; }
+  const slug  = document.getElementById("slug-input").value.trim();
+  const title = document.getElementById("title-input").value.trim();
+  if (!slug || slug.length <= 3) { toast("El slug debe tener más de 3 caracteres.", "err"); return; }
+
+  const statusEl = document.getElementById("upload-status");
+  statusEl.textContent = "Subiendo…";
+  document.getElementById("btn-upload").disabled = true;
+
+  const fd = new FormData();
+  fd.append("combined_slug", slug);
+  fd.append("image", selectedFile);
+  if (title) fd.append("title", title);
+
+  try {
+    const res  = await fetch("/covers", {
+      method:  "POST",
+      headers: { "X-Client-Secret": Sec.hdr() },
+      body:    fd,
+    });
+    const j = await res.json();
+    const d = j.enc ? await Sec.dec(j.enc) : j;
+    if (!res.ok) throw new Error(d?.detail || "Error al subir");
+
+    // Upsert in local array
+    const idx = covers.findIndex(c => c.combined_slug === d.combined_slug);
+    if (idx >= 0) covers[idx] = d; else covers.push(d);
+    covers.sort((a,b) => a.photo_id.localeCompare(b.photo_id));
+    renderGrid();
+
+    // Reset form
+    selectedFile = null;
+    document.getElementById("img-file").value = "";
+    document.getElementById("drop-preview").style.display = "none";
+    document.getElementById("drop-text").innerHTML = "<strong>Arrastra una imagen</strong> o haz clic para seleccionar";
+    document.getElementById("slug-input").value = "";
+    document.getElementById("title-input").value = "";
+    document.getElementById("slug-hint").innerHTML = `Los primeros <span>3 chars</span> son el ID de foto, el resto el slug de Videy.`;
+    statusEl.textContent = "";
+    toast("Portada subida correctamente.");
+  } catch (err) {
+    statusEl.textContent = "";
+    toast(err.message, "err");
+  } finally {
+    document.getElementById("btn-upload").disabled = false;
+  }
+});
+
+// ════════════════════════════════════════════════════
+// ADMIN MODAL
+// ════════════════════════════════════════════════════
+const modal      = document.getElementById("modal");
+const secretInp  = document.getElementById("secret-input");
+const modalErr   = document.getElementById("modal-err");
+
+document.getElementById("btn-admin-toggle").addEventListener("click", () => {
+  if (adminMode) {
+    // Logout
+    adminMode = false;
+    document.getElementById("admin-badge").style.display = "none";
+    document.getElementById("upload-panel").classList.remove("show");
+    renderGrid();
+    toast("Modo admin desactivado.");
+  } else {
+    modal.classList.add("show");
+    secretInp.value = "";
+    modalErr.style.display = "none";
+    setTimeout(() => secretInp.focus(), 50);
+  }
+});
+
+document.getElementById("btn-modal-cancel").addEventListener("click", () => {
+  modal.classList.remove("show");
+});
+
+modal.addEventListener("click", e => {
+  if (e.target === modal) modal.classList.remove("show");
+});
+
+secretInp.addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("btn-modal-ok").click();
+});
+
+document.getElementById("btn-modal-ok").addEventListener("click", async () => {
+  const raw = secretInp.value;
+  if (!raw) return;
+
+  try {
+    await Sec.init(raw);
+    // Verify by attempting a protected request
+    const res = await fetch("/accounts", { headers: { "X-Client-Secret": Sec.hdr() } });
+    if (res.status === 401) {
+      modalErr.textContent = "Clave incorrecta.";
+      modalErr.style.display = "block";
+      return;
+    }
+    // Success
+    modal.classList.remove("show");
+    adminMode = true;
+    document.getElementById("admin-badge").style.display = "inline";
+    document.getElementById("upload-panel").classList.add("show");
+    renderGrid();
+    toast("Modo admin activado.", "ok");
+  } catch {
+    modalErr.textContent = "Error al verificar la clave.";
+    modalErr.style.display = "block";
+  }
+});
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+loadCovers();
+</script>
+</body>
+</html>
